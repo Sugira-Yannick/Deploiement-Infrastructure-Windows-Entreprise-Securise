@@ -59,3 +59,7 @@ index.html   dossier technique + rapport de validation
 Audit/       rapports PingCastle
 Images/      captures de chaque étape
 ```
+
+## Licence
+
+Documentation sous licence [CC BY-NC-SA 4.0](LICENSE).
