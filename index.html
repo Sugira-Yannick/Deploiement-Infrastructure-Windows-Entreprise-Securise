@@ -683,7 +683,7 @@ code,pre,kbd,samp{font-family:"JetBrains Mono",ui-monospace,Consolas,monospace!i
                     <div class="capture-info">
                         <p><strong>Fichier :</strong> Typologie-Globale.PNG</p>
                         <p><strong>Dimensions recommandées :</strong> 1920x1080</p>
-                        <p>Architecture réseau montrant la segmentation Lille/Arras, VLANs et backbone interconnexion</p>
+                        <p>Architecture réseau montrant la segmentation Site A/Site B, VLANs et backbone interconnexion</p>
                     </div>
                 </div>
                 <p><strong>Description :</strong> Infrastructure bi-site avec segmentation réseau selon le modèle Purdue. Isolation des segments Utilisateurs/Serveurs/Administration.</p>
@@ -706,7 +706,7 @@ code,pre,kbd,samp{font-family:"JetBrains Mono",ui-monospace,Consolas,monospace!i
                     </thead>
                     <tbody>
                         <tr>
-                            <td>SITE LILLE - Utilisateurs</td>
+                            <td>SITE A - Utilisateurs</td>
                             <td>172.16.0.0</td>
                             <td>/24</td>
                             <td>255.255.255.0</td>
@@ -715,7 +715,7 @@ code,pre,kbd,samp{font-family:"JetBrains Mono",ui-monospace,Consolas,monospace!i
                             <td>10</td>
                         </tr>
                         <tr>
-                            <td>SITE ARRAS - Utilisateurs</td>
+                            <td>SITE B - Utilisateurs</td>
                             <td>172.16.1.0</td>
                             <td>/24</td>
                             <td>255.255.255.0</td>
@@ -724,7 +724,7 @@ code,pre,kbd,samp{font-family:"JetBrains Mono",ui-monospace,Consolas,monospace!i
                             <td>20</td>
                         </tr>
                         <tr>
-                            <td>INFRA SERVEURS LILLE</td>
+                            <td>INFRA SERVEURS SITE A</td>
                             <td>172.16.2.0</td>
                             <td>/26</td>
                             <td>255.255.255.192</td>
@@ -733,7 +733,7 @@ code,pre,kbd,samp{font-family:"JetBrains Mono",ui-monospace,Consolas,monospace!i
                             <td>30</td>
                         </tr>
                         <tr>
-                            <td>INFRA SERVEURS ARRAS</td>
+                            <td>INFRA SERVEURS SITE B</td>
                             <td>172.16.2.64</td>
                             <td>/26</td>
                             <td>255.255.255.192</td>
@@ -851,10 +851,10 @@ code,pre,kbd,samp{font-family:"JetBrains Mono",ui-monospace,Consolas,monospace!i
                         <div class="code-header">
                             <span>Besoins identifiés</span>
                         </div>
-<pre><code>Site Lille → 245 adresses utilisateurs futurs
-Site Arras → 254 adresses utilisateurs futurs  
-Serveurs Lille → 16 adresses futures
-Serveurs Arras → 16 adresses futures
+<pre><code>Site A → 245 adresses utilisateurs futurs
+Site B → 254 adresses utilisateurs futurs  
+Serveurs Site A → 16 adresses futures
+Serveurs Site B → 16 adresses futures
 Interconnexion → 16 adresses futures
 TOTAL : 547 adresses nécessaires</code></pre>
                     </div>
@@ -874,17 +874,17 @@ TOTAL : 547 adresses nécessaires</code></pre>
 <pre><code>Bloc principal : 172.16.0.0/21 (Masque 255.255.248.0)
 Plage totale : 172.16.0.1 - 172.16.7.254
 
-1. Premier découpage → Prendre 172.16.0.0/24 pour Lille
+1. Premier découpage → Prendre 172.16.0.0/24 pour Site A
    Plage : 172.16.0.1 - 172.16.0.254 (254 adresses)
    Gateway : 172.16.0.254 (dernière adresse utile)
 
-2. Deuxième découpage → Prendre 172.16.1.0/24 pour Arras
+2. Deuxième découpage → Prendre 172.16.1.0/24 pour Site B
    Plage : 172.16.1.1 - 172.16.1.254 (254 adresses)
    Gateway : 172.16.1.254
 
 3. Troisième découpage → Dans 172.16.2.0/24, prendre /26 pour serveurs
-   a) Serveurs Lille : 172.16.2.0/26 (172.16.2.1 - 172.16.2.62)
-   b) Serveurs Arras : 172.16.2.64/26 (172.16.2.65 - 172.16.2.126)
+   a) Serveurs Site A : 172.16.2.0/26 (172.16.2.1 - 172.16.2.62)
+   b) Serveurs Site B : 172.16.2.64/26 (172.16.2.65 - 172.16.2.126)
    
 4. Interconnexion : 172.16.2.128/28 (172.16.2.129 - 172.16.2.142)
 
@@ -927,10 +927,10 @@ Set-NetIPInterface -InterfaceAlias "Ethernet 2" -Forwarding Enabled
 
 # === ÉTAPE 6 : Configuration NAT ===
 New-NetNat -Name "Réseau-Interconnexion" -InternalIPInterfaceAddressPrefix 172.16.2.128/28
-New-NetNat -Name "Réseau-Utilisateurs-Lille" -InternalIPInterfaceAddressPrefix 172.16.0.0/24
-New-NetNat -Name "Réseau-Serveurs-Lille" -InternalIPInterfaceAddressPrefix 172.16.2.0/26
-New-NetNat -Name "Réseau-Utilisateur-Arras" -InternalIPInterfaceAddressPrefix 172.16.1.0/24
-New-NetNat -Name "Réseau-Serveurs-Arras" -InternalIPInterfaceAddressPrefix 172.16.2.64/26
+New-NetNat -Name "Réseau-Utilisateurs-SiteA" -InternalIPInterfaceAddressPrefix 172.16.0.0/24
+New-NetNat -Name "Réseau-Serveurs-SiteA" -InternalIPInterfaceAddressPrefix 172.16.2.0/26
+New-NetNat -Name "Réseau-Utilisateur-SiteB" -InternalIPInterfaceAddressPrefix 172.16.1.0/24
+New-NetNat -Name "Réseau-Serveurs-SiteB" -InternalIPInterfaceAddressPrefix 172.16.2.64/26
 
 # === ÉTAPE 7 : Routes statiques ===
 New-NetRoute -DestinationPrefix "172.16.0.0/24" -NextHop "172.16.2.140" -InterfaceIndex 2
@@ -957,29 +957,29 @@ Install-RemoteAccess -VpnType RoutingOnly
 Set-Service RemoteAccess -StartupType Automatic
 Start-Service RemoteAccess
 
-# === CONFIGURATION RT1 (Lille) ===
+# === CONFIGURATION RT1 (Site A) ===
 New-NetIPAddress -InterfaceIndex 1 -IPAddress 172.16.2.141 -PrefixLength 28 -DefaultGateway 172.16.2.142
 New-NetIPAddress -InterfaceIndex 2 -IPAddress 172.16.1.254 -PrefixLength 24
 New-NetIPAddress -InterfaceIndex 5 -IPAddress 172.16.2.62 -PrefixLength 26
 
-# Routes vers Arras
+# Routes vers Site B
 New-NetRoute -DestinationPrefix "172.16.1.0/24" -NextHop "172.16.2.141" -InterfaceIndex 2
 New-NetRoute -DestinationPrefix "172.16.2.64/26" -NextHop "172.16.2.141" -InterfaceIndex 2
 
-# === CONFIGURATION RT2 (Arras) ===  
+# === CONFIGURATION RT2 (Site B) ===  
 New-NetIPAddress -InterfaceIndex 1 -IPAddress 172.16.2.140 -PrefixLength 28 -DefaultGateway 172.16.2.142
 New-NetIPAddress -InterfaceIndex 2 -IPAddress 172.16.0.254 -PrefixLength 24
 New-NetIPAddress -InterfaceIndex 5 -IPAddress 172.16.2.0 -PrefixLength 26
 
-# Routes vers Lille
+# Routes vers Site A
 New-NetRoute -DestinationPrefix "172.16.0.0/24" -NextHop "172.16.2.140" -InterfaceIndex 2
 New-NetRoute -DestinationPrefix "172.16.2.0/26" -NextHop "172.16.2.140" -InterfaceIndex 2
 
 # === DHCP RELAY ===
 netsh routing ip relay install
-# RT1 pointe vers SRV-01 (Lille)
+# RT1 pointe vers SRV-01 (Site A)
 netsh routing ip relay add dhcpserver 172.16.2.1
-# RT2 pointe vers SRV-03 (Arras)  
+# RT2 pointe vers SRV-03 (Site B)  
 netsh routing ip relay add dhcpserver 172.16.2.65
 
 # Activation relay sur interface utilisateurs
@@ -1144,9 +1144,9 @@ do wr</code></pre>
 │           └── DL_GPO_Assistance-Enfance
 │
 └── Serveurs
-    ├── SRV-01 Lille
-    ├── SRV-02 Lille
-    └── SRV-03 Arras</code></pre>
+    ├── SRV-01 Site A
+    ├── SRV-02 Site A
+    └── SRV-03 Site B</code></pre>
                     </div>
                     
                     <!-- CAPTURE ADDITIONNELLE POUR GROUPES -->
@@ -1309,14 +1309,14 @@ Resolve-DnsName afci.lab -Server 172.16.2.65</code></pre>
 
                     <h4>Capture : Scope DHCP</h4>
                     <div class="capture-placeholder">
-                        <img src="./Images/SRV-01-DHCP-Scope.PNG" alt="Scope DHCP Lille" class="capture-image">
+                        <img src="./Images/SRV-01-DHCP-Scope.PNG" alt="Scope DHCP Site A" class="capture-image">
                         <div class="capture-icon">
                             <i class="fas fa-dhcp"></i>
                         </div>
-                        <h4>[CAPTURE : Scope DHCP Lille]</h4>
+                        <h4>[CAPTURE : Scope DHCP Site A]</h4>
                         <div class="capture-info">
                             <p><strong>Fichier :</strong> SRV-01-DHCP-Scope.PNG</p>
-                            <p>Configuration détaillée du scope DHCP pour le site Lille</p>
+                            <p>Configuration détaillée du scope DHCP pour le site A</p>
                         </div>
                     </div>
                     
@@ -1334,30 +1334,30 @@ Install-WindowsFeature -Name DHCP -IncludeManagementTools
 # Autorisation dans AD
 Add-DhcpServerInDC -DnsName "SRV-DHCP.afci.local" -IPAddress 172.16.2.1
 
-# Scope Lille
+# Scope Site A
 Add-DhcpServerv4Scope `
-  -Name "DHCP-Utilisateurs-Lille" `
+  -Name "DHCP-Utilisateurs-SiteA" `
   -StartRange 172.16.0.2 `  # .1 réservé pour PC-Admin
   -EndRange 172.16.0.200 `  # Laisse .201-.253 pour adresses statiques
   -SubnetMask 255.255.255.0 `
   -State Active
 
-# Options Lille
+# Options Site A
 Set-DhcpServerv4OptionValue `
   -ScopeId 172.16.0.0 `
   -Router 172.16.0.254 `
   -DnsServer 172.16.2.1 `
   -DnsDomain "afci.lab"
 
-# Scope Arras  
+# Scope Site B  
 Add-DhcpServerv4Scope `
-  -Name "DHCP-Utilisateurs-Arras" `
+  -Name "DHCP-Utilisateurs-SiteB" `
   -StartRange 172.16.1.1 `
   -EndRange 172.16.1.200 `
   -SubnetMask 255.255.255.0 `
   -State Active
 
-# Options Arras
+# Options Site B
 Set-DhcpServerv4OptionValue `
   -ScopeId 172.16.1.0 `
   -Router 172.16.1.254 `
@@ -1380,7 +1380,7 @@ Set-Service -Name DHCPServer -StartupType Automatic
 
 # === DHCP FAILOVER ===
 Add-DhcpServerv4Failover `
-    -Name "Failover-Lille-Scope" `
+    -Name "Failover-SiteA-Scope" `
     -ScopeId 172.16.0.0 `           
     -PartnerServer SRV-03.afci.lab `
     -ComputerName SRV-01.afci.lab `
@@ -1388,7 +1388,7 @@ Add-DhcpServerv4Failover `
     -MaxClientLeadTime 01:00:00
 
 Add-DhcpServerv4Failover `
-    -Name "Failover-Arras-Scope" `
+    -Name "Failover-SiteB-Scope" `
     -ScopeId 172.16.1.0 `          
     -PartnerServer SRV-03.afci.lab `
     -ComputerName SRV-01.afci.lab `
@@ -1691,10 +1691,10 @@ Start-ScheduledTask -TaskPath "\Microsoft\Windows\IPAM\" -TaskName "ServerDiscov
 # === STRUCTURE RÉSEAU (après découverte) ===
 Add-IpamBlock -NetworkId "172.16.0.0/16" -Description "Infrastructure AFCI" -Owner "IT-AFCI"
 
-Add-IpamSubnet -NetworkId "172.16.0.0/24" -SubnetName "Lille-Users" -Site "Lille" -Description "Utilisateurs Lille"
-Add-IpamSubnet -NetworkId "172.16.1.0/24" -SubnetName "Arras-Users" -Site "Arras" -Description "Utilisateurs Arras"
-Add-IpamSubnet -NetworkId "172.16.2.0/26" -SubnetName "Infra-Serveurs" -Description "Réseau Serveurs-Lille"
-Add-IpamSubnet -NetworkId "172.16.2.64/26" -SubnetName "Infra-Serveurs" -Description "Réseau Serveurs-Arras"
+Add-IpamSubnet -NetworkId "172.16.0.0/24" -SubnetName "SiteA-Users" -Site "SiteA" -Description "Utilisateurs Site A"
+Add-IpamSubnet -NetworkId "172.16.1.0/24" -SubnetName "SiteB-Users" -Site "SiteB" -Description "Utilisateurs Site B"
+Add-IpamSubnet -NetworkId "172.16.2.0/26" -SubnetName "Infra-Serveurs" -Description "Réseau Serveurs-SiteA"
+Add-IpamSubnet -NetworkId "172.16.2.64/26" -SubnetName "Infra-Serveurs" -Description "Réseau Serveurs-SiteB"
 Add-IpamSubnet -NetworkId "172.16.2.128/28" -SubnetName "Infra-Serveurs" -Description "Réseau interconnexion"
 
 # === RÉSERVATIONS ===
@@ -1927,7 +1927,7 @@ Test-NetConnection -ComputerName google.com</code></pre>
                         <h4>[CAPTURE 1 : Schéma réseau complet]</h4>
                         <div class="capture-info">
                             <p><strong>Fichier :</strong> Typologie-Globale.PNG</p>
-                            <p>Architecture réseau montrant la segmentation Lille/Arras, VLANs et backbone interconnexion</p>
+                            <p>Architecture réseau montrant la segmentation Site A/Site B, VLANs et backbone interconnexion</p>
                         </div>
                     </div>
                     
@@ -2029,7 +2029,7 @@ Test-NetConnection -ComputerName google.com</code></pre>
                         </thead>
                         <tbody>
                             <tr>
-                                <td>SITE LILLE - Utilisateurs</td>
+                                <td>SITE A - Utilisateurs</td>
                                 <td>172.16.0.0</td>
                                 <td>/24</td>
                                 <td>255.255.255.0</td>
@@ -2037,10 +2037,10 @@ Test-NetConnection -ComputerName google.com</code></pre>
                                 <td>172.16.0.254</td>
                                 <td>172.16.0.255</td>
                                 <td>10</td>
-                                <td>Postes clients Lille</td>
+                                <td>Postes clients Site A</td>
                             </tr>
                             <tr>
-                                <td>SITE ARRAS - Utilisateurs</td>
+                                <td>SITE B - Utilisateurs</td>
                                 <td>172.16.1.0</td>
                                 <td>/24</td>
                                 <td>255.255.255.0</td>
@@ -2048,10 +2048,10 @@ Test-NetConnection -ComputerName google.com</code></pre>
                                 <td>172.16.1.254</td>
                                 <td>172.16.1.255</td>
                                 <td>20</td>
-                                <td>Postes clients Arras</td>
+                                <td>Postes clients Site B</td>
                             </tr>
                             <tr>
-                                <td>INFRA SERVEURS LILLE</td>
+                                <td>INFRA SERVEURS SITE A</td>
                                 <td>172.16.2.0</td>
                                 <td>/26</td>
                                 <td>255.255.255.192</td>
@@ -2059,10 +2059,10 @@ Test-NetConnection -ComputerName google.com</code></pre>
                                 <td>172.16.2.62</td>
                                 <td>172.16.2.63</td>
                                 <td>30</td>
-                                <td>Serveurs critiques Lille</td>
+                                <td>Serveurs critiques Site A</td>
                             </tr>
                             <tr>
-                                <td>INFRA SERVEURS ARRAS</td>
+                                <td>INFRA SERVEURS SITE B</td>
                                 <td>172.16.2.64</td>
                                 <td>/26</td>
                                 <td>255.255.255.192</td>
@@ -2070,7 +2070,7 @@ Test-NetConnection -ComputerName google.com</code></pre>
                                 <td>172.16.2.126</td>
                                 <td>172.16.2.127</td>
                                 <td>40</td>
-                                <td>Serveurs critiques Arras</td>
+                                <td>Serveurs critiques Site B</td>
                             </tr>
                             <tr>
                                 <td>BACKBONE INTERCONNEXION</td>

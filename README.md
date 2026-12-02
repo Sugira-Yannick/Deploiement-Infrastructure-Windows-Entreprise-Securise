@@ -1,6 +1,6 @@
 # Infrastructure Windows d'entreprise sécurisée
 
-Conception et déploiement d'un domaine Windows sur deux sites (Lille et Arras) : routage, VLSM, Active Directory répliqué, DHCP en failover, fichiers AGDLP, IPAM, Windows LAPS, puis audit de l'annuaire.
+Conception et déploiement d'un domaine Windows sur deux sites (Site A et Site B) : routage, VLSM, Active Directory répliqué, DHCP en failover, fichiers AGDLP, IPAM, Windows LAPS, puis audit de l'annuaire.
 
 **Dossier en ligne :** https://sugira-yannick.github.io/Deploiement-Infrastructure-Windows-Entreprise-Securise/
 
@@ -12,10 +12,10 @@ Bloc `172.16.0.0/21` découpé en VLSM pour 547 adresses utiles, avec cinq /24 l
 
 | Segment | Réseau | VLAN | Passerelle |
 |---|---|---|---|
-| Utilisateurs Lille | 172.16.0.0/24 | 10 | 172.16.0.254 |
-| Utilisateurs Arras | 172.16.1.0/24 | 20 | 172.16.1.254 |
-| Serveurs Lille | 172.16.2.0/26 | 30 | 172.16.2.62 |
-| Serveurs Arras | 172.16.2.64/26 | 40 | 172.16.2.126 |
+| Utilisateurs Site A | 172.16.0.0/24 | 10 | 172.16.0.254 |
+| Utilisateurs Site B | 172.16.1.0/24 | 20 | 172.16.1.254 |
+| Serveurs Site A | 172.16.2.0/26 | 30 | 172.16.2.62 |
+| Serveurs Site B | 172.16.2.64/26 | 40 | 172.16.2.126 |
 | Interconnexion | 172.16.2.128/28 | 50 | 172.16.2.142 |
 | Management | 172.16.4.0/24 | 99 | 172.16.4.1 |
 
@@ -25,7 +25,7 @@ Bloc `172.16.0.0/21` découpé en VLSM pour 547 adresses utiles, avec cinq /24 l
 |---|---|---|
 | Routage | RT1, RT2, RT03 | RRAS en PowerShell, routes statiques, NAT de sortie, relais DHCP |
 | Commutation | SW-Inter-Core | trunks 802.1Q, SSH uniquement, bannière |
-| Annuaire | SRV-01 (Lille), SRV-03 (Arras) | forêt `afci.lab`, deux DC répliqués |
+| Annuaire | SRV-01 (Site A), SRV-03 (Site B) | forêt `afci.lab`, deux DC répliqués |
 | DHCP | SRV-01 + SRV-03 | une étendue par site, failover entre les deux |
 | Fichiers | SRV-02 | partages Commun / Formation / Administration, NTFS en AGDLP |
 | IPAM | SRV-02 | inventaire des plages et des baux |
