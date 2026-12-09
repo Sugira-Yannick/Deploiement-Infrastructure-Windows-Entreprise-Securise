@@ -1,3 +1,5 @@
+![Infrastructure Windows d'entreprise sécurisée](https://repository-images.githubusercontent.com/1149751215/d7a356a5-e7df-4a7a-92c1-8ef1c59c7255)
+
 # Infrastructure Windows d'entreprise sécurisée
 
 Conception et déploiement d'un domaine Windows sur deux sites (Site A et Site B) : routage, VLSM, Active Directory répliqué, DHCP en failover, fichiers AGDLP, IPAM, Windows LAPS, puis audit de l'annuaire.
