@@ -1729,17 +1729,15 @@ Get-ScheduledTask -TaskName "ServerDiscovery" -TaskPath "\Microsoft\Windows\IPAM
                             </button>
                         </div>
 <pre><code># === INSTALLATION ===
-Get-WindowsCapability -Name RSAT*LAPS* -Online
-Add-WindowsCapability -Online -Name Rsat.Laps.Tools~~~~0.0.1.0
-
+# Windows LAPS est intégré au système depuis la mise à jour d'avril 2023
 Import-Module LAPS
 Import-Module GroupPolicy
 
 # === VARIABLES ===
-$DomainOU = "OU=Ordinateurs,DC=afci,DC=lab"
+$DomainOU = "OU=Ordinateurs,OU=AFCI Formation,DC=afci,DC=lab"
 $GPOName = "GPO-SEC-Windows-LAPS-Ordinateurs"
-$LAPSRegistryKey = "HKLM\Software\Microsoft\Policies\LAPS"
-$LAPSReaders = "GG_IT_Admin"
+$LAPSRegistryKey = "HKLM\Software\Microsoft\Windows\CurrentVersion\Policies\LAPS"
+$LAPSReaders = "AFCI\GG-IT"
 
 # === MISE À JOUR SCHÉMA ===
 Update-LapsADSchema
@@ -1753,9 +1751,9 @@ New-GPO -Name $GPOName -Comment "Gestion automatique des mots de passe admin loc
 New-GPLink -Name $GPOName -Target $DomainOU -LinkEnabled Yes
 
 # === CONFIGURATION GPO ===
-# Sauvegarde AD
+# Sauvegarde dans Active Directory (2 = AD, 1 = Microsoft Entra ID)
 Set-GPRegistryValue -GpoName $GPOName -Key $LAPSRegistryKey `
-    -ValueName "BackupDirectory" -Type DWord -Value 1
+    -ValueName "BackupDirectory" -Type DWord -Value 2
 
 # Durée validité 30 jours
 Set-GPRegistryValue -GpoName $GPOName -Key $LAPSRegistryKey `
@@ -1769,17 +1767,22 @@ Set-GPRegistryValue -GpoName $GPOName -Key $LAPSRegistryKey `
 Set-GPRegistryValue -GpoName $GPOName -Key $LAPSRegistryKey `
     -ValueName "PasswordComplexity" -Type DWord -Value 4
 
-# Compte cible
-Set-GPRegistryValue -GpoName $GPOName -Key $LAPSRegistryKey `
-    -ValueName "AdminAccountName" -Type String -Value "Administrator"
+# Compte cible : sans réglage, LAPS gère le compte administrateur intégré (reconnu par son RID)
 
-# Chiffrement
+# Chiffrement (niveau fonctionnel de domaine 2016 minimum)
 Set-GPRegistryValue -GpoName $GPOName -Key $LAPSRegistryKey `
-    -ValueName "EnablePasswordEncryption" -Type DWord -Value 1
+    -ValueName "ADPasswordEncryptionEnabled" -Type DWord -Value 1
+
+# Groupe autorisé à déchiffrer (par défaut : Admins du domaine uniquement)
+Set-GPRegistryValue -GpoName $GPOName -Key $LAPSRegistryKey `
+    -ValueName "ADPasswordEncryptionPrincipal" -Type String -Value $LAPSReaders
 
 # === VÉRIFICATIONS ===
 Find-LapsADExtendedRights -Identity $DomainOU
-Find-LapsADReadPasswordPermission -Identity $DomainOU</code></pre>
+# Sur un poste client, après gpupdate :
+Invoke-LapsPolicyProcessing
+# Depuis un compte membre de GG-IT :
+Get-LapsADPassword -Identity "PC-Admin"</code></pre>
                     </div>
                 </div>
 
@@ -1812,7 +1815,7 @@ Find-LapsADReadPasswordPermission -Identity $DomainOU</code></pre>
                         <h4>[CAPTURE : Dashboard PingCastle]</h4>
                         <div class="capture-info">
                             <p><strong>Fichier :</strong> Pingcastle-Score.PNG</p>
-                            <p>Résultats de l'audit PingCastle avec score de risque</p>
+                            <p>Score de risque PingCastle : 65/100 (plus le score est bas, meilleur est le résultat)</p>
 							<a href="Audit/ad_hc_afci.lab.html" class="bouton">Détails des vulnérabilités</a>
                         </div>
                     </div>
@@ -2009,7 +2012,7 @@ Test-NetConnection -ComputerName google.com</code></pre>
                         <h4>[CAPTURE 7 : Résultats PingCastle]</h4>
                         <div class="capture-info">
                             <p><strong>Fichier :</strong> Pingcastle-Score.PNG</p>
-                            <p>Résultats de l'audit PingCastle</p>
+                            <p>Score de risque PingCastle : 65/100 (plus le score est bas, meilleur est le résultat)</p>
                         </div>
                     </div>
                 </div>
@@ -2160,7 +2163,7 @@ Test-NetConnection -ComputerName google.com</code></pre>
                         <li>✅ Partages fichiers : AGDLP correctement appliqué</li>
                         <li>✅ Administration distante : WAC, RDP, PowerShell fonctionnels</li>
                         <li>✅ Gestion IP : IPAM opérationnel avec inventaire complet</li>
-                        <li>✅ Sécurité locale : LAPS déployé et fonctionnel</li>
+                        <li>⚠️ Sécurité locale : script Windows LAPS documenté, déploiement non confirmé par l'audit PingCastle du 16/01/2026</li>
                     </ul>
                     
                     <!-- ... reste du contenu de validation ... -->
@@ -2419,7 +2422,7 @@ Test-NetConnection -ComputerName google.com</code></pre>
                     fontSize: 32, bold: true, color: '0056B3'
                 });
                 
-                slide.addText('Purple Knight: 87% C+ (capture incluse)\nPingCastle: 65/100\n10 vulnérabilités corrigées', {
+                slide.addText('Purple Knight: 87% C+ (capture incluse)\nPingCastle: risque 65/100 (plus bas = mieux)', {
                     x: 1.0, y: 1.5, w: '85%', h: 2.0,
                     fontSize: 18
                 });

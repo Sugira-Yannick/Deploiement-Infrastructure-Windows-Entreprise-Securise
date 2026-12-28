@@ -2,7 +2,7 @@
 
 # Infrastructure Windows d'entreprise sécurisée
 
-Conception et déploiement d'un domaine Windows sur deux sites (Site A et Site B) : routage, VLSM, Active Directory répliqué, DHCP en failover, fichiers AGDLP, IPAM, Windows LAPS, puis audit de l'annuaire.
+Conception et déploiement d'un domaine Windows sur deux sites (Site A et Site B) : routage, VLSM, Active Directory répliqué, DHCP en failover, fichiers AGDLP, IPAM, script Windows LAPS, puis audit de l'annuaire.
 
 **Dossier en ligne :** https://sugira-yannick.github.io/Deploiement-Infrastructure-Windows-Entreprise-Securise/
 
@@ -32,7 +32,7 @@ Bloc `172.16.0.0/21` découpé en VLSM pour 547 adresses nécessaires, avec quat
 | Fichiers | SRV-02 | partages Commun / Formation / Administration, NTFS en AGDLP |
 | IPAM | SRV-02 | inventaire des plages et des baux |
 | Administration | PC-Admin | administration centralisée par Windows Admin Center |
-| Comptes locaux | tout le parc | Windows LAPS, mot de passe unique et tourné par machine |
+| Comptes locaux | OU Ordinateurs | script de déploiement Windows LAPS, à confirmer : l'audit du 16/01/2026 ne le voit pas installé |
 
 Toutes les commandes sont dans la version technique du dossier, rejouables de A à Z.
 
@@ -41,7 +41,7 @@ Toutes les commandes sont dans la version technique du dossier, rejouables de A 
 | Outil | Résultat |
 |---|---|
 | Purple Knight | 87 % (C+) |
-| PingCastle | rapport complet dans [`Audit/`](Audit/) |
+| PingCastle | risque 65/100 (plus bas = mieux), rapport complet dans [`Audit/`](Audit/) |
 
 | | |
 |---|---|
