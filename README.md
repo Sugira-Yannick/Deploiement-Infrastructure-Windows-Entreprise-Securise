@@ -7,7 +7,7 @@ Conception et déploiement d'un domaine Windows sur deux sites (Site A et Site B
 **Dossier en ligne :** https://sugira-yannick.github.io/Deploiement-Infrastructure-Windows-Entreprise-Securise/
 
 **Anatomy interactive :** https://sugira-yannick.github.io/Deploiement-Infrastructure-Windows-Entreprise-Securise/Windows_Server_Anatomy.html
-31 briques en 8 zones, 8 trajets simulés et 11 flux commentés, de la passerelle à l'audit de l'annuaire.
+31 briques en 8 zones, 8 trajets simulés et 24 flux commentés, de la passerelle à l'audit de l'annuaire.
 
 ## Topologie
 
