@@ -10,7 +10,7 @@ Conception et déploiement d'un domaine Windows sur deux sites (Site A et Site B
 
 ![Topologie](Images/Typologie-Globale.PNG)
 
-Bloc `172.16.0.0/21` découpé en VLSM pour 547 adresses utiles, avec cinq /24 libres pour la suite.
+Bloc `172.16.0.0/21` découpé en VLSM pour 547 adresses nécessaires, avec quatre /24 libres pour la suite.
 
 | Segment | Réseau | VLAN | Passerelle |
 |---|---|---|---|
@@ -25,8 +25,8 @@ Bloc `172.16.0.0/21` découpé en VLSM pour 547 adresses utiles, avec cinq /24 l
 
 | Étape | Machines | Contenu |
 |---|---|---|
-| Routage | RT1, RT2, RT03 | RRAS en PowerShell, routes statiques, NAT de sortie, relais DHCP |
-| Commutation | SW-Inter-Core | trunks 802.1Q, SSH uniquement, bannière |
+| Routage | RT01, RT02, RT03 | RRAS en PowerShell, routes statiques, NAT de sortie, relais DHCP |
+| Commutation | SW-Access | trunks 802.1Q, SSH uniquement, bannière |
 | Annuaire | SRV-01 (Site A), SRV-03 (Site B) | forêt `afci.lab`, deux DC répliqués |
 | DHCP | SRV-01 + SRV-03 | une étendue par site, failover entre les deux |
 | Fichiers | SRV-02 | partages Commun / Formation / Administration, NTFS en AGDLP |

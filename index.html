@@ -686,7 +686,7 @@ code,pre,kbd,samp{font-family:"JetBrains Mono",ui-monospace,Consolas,monospace!i
                         <p>Architecture réseau montrant la segmentation Site A/Site B, VLANs et backbone interconnexion</p>
                     </div>
                 </div>
-                <p><strong>Description :</strong> Infrastructure bi-site avec segmentation réseau selon le modèle Purdue. Isolation des segments Utilisateurs/Serveurs/Administration.</p>
+                <p><strong>Description :</strong> Infrastructure bi-site avec segmentation réseau par usage. Isolation des segments Utilisateurs/Serveurs/Administration.</p>
             </div>
 
             <!-- TABLEAU PLAN D'ADRESSAGE -->
@@ -889,9 +889,10 @@ Plage totale : 172.16.0.1 - 172.16.7.254
 4. Interconnexion : 172.16.2.128/28 (172.16.2.129 - 172.16.2.142)
 
 **PLAGES RESTANTES DISPONIBLES :**
-- 172.16.3.0/24 à 172.16.7.255 → 5 sous-réseaux /24 complets
-- Soit environ 1270 adresses pour extensions futures
-- Permet d'ajouter 5 nouveaux sites ou services</code></pre>
+- 172.16.4.0/24 est réservé au management (VLAN 99)
+- 172.16.3.0/24, 172.16.5.0/24, 172.16.6.0/24 et 172.16.7.0/24 → 4 sous-réseaux /24 libres
+- Soit 1016 adresses utilisables (4 × 254) pour extensions futures
+- Permet d'ajouter 4 nouveaux sites ou services</code></pre>
                     </div>
                     
                   
@@ -941,10 +942,10 @@ New-NetRoute -DestinationPrefix "172.16.2.64/26" -NextHop "172.16.2.141" -Interf
                     
                     <!-- CAPTURES POUR CONFIGURATION ROUTEURS - DÉJÀ INSÉRÉES AU-DESSUS -->
                     
-                    <h4>2.2 Routeurs RT1 et RT2</h4>
+                    <h4>2.2 Routeurs RT01 et RT02</h4>
                     <div class="code-block">
                         <div class="code-header">
-                            <span>Configure-RT1-RT2.ps1</span>
+                            <span>Configure-RT01-RT02.ps1</span>
                             <button class="copy-btn" onclick="copyCode(this)">
                                 <i class="fas fa-copy"></i> Copier
                             </button>
@@ -957,29 +958,28 @@ Install-RemoteAccess -VpnType RoutingOnly
 Set-Service RemoteAccess -StartupType Automatic
 Start-Service RemoteAccess
 
-# === CONFIGURATION RT1 (Site A) ===
-New-NetIPAddress -InterfaceIndex 1 -IPAddress 172.16.2.141 -PrefixLength 28 -DefaultGateway 172.16.2.142
-New-NetIPAddress -InterfaceIndex 2 -IPAddress 172.16.1.254 -PrefixLength 24
-New-NetIPAddress -InterfaceIndex 5 -IPAddress 172.16.2.62 -PrefixLength 26
-
-# Routes vers Site B
-New-NetRoute -DestinationPrefix "172.16.1.0/24" -NextHop "172.16.2.141" -InterfaceIndex 2
-New-NetRoute -DestinationPrefix "172.16.2.64/26" -NextHop "172.16.2.141" -InterfaceIndex 2
-
-# === CONFIGURATION RT2 (Site B) ===  
+# === CONFIGURATION RT01 (Site A) ===
 New-NetIPAddress -InterfaceIndex 1 -IPAddress 172.16.2.140 -PrefixLength 28 -DefaultGateway 172.16.2.142
 New-NetIPAddress -InterfaceIndex 2 -IPAddress 172.16.0.254 -PrefixLength 24
-New-NetIPAddress -InterfaceIndex 5 -IPAddress 172.16.2.0 -PrefixLength 26
+New-NetIPAddress -InterfaceIndex 5 -IPAddress 172.16.2.62 -PrefixLength 26
 
-# Routes vers Site A
-New-NetRoute -DestinationPrefix "172.16.0.0/24" -NextHop "172.16.2.140" -InterfaceIndex 2
-New-NetRoute -DestinationPrefix "172.16.2.0/26" -NextHop "172.16.2.140" -InterfaceIndex 2
+# Routes vers Site B (par la carte d'interconnexion)
+New-NetRoute -DestinationPrefix "172.16.1.0/24" -NextHop "172.16.2.141" -InterfaceIndex 1
+New-NetRoute -DestinationPrefix "172.16.2.64/26" -NextHop "172.16.2.141" -InterfaceIndex 1
+
+# === CONFIGURATION RT02 (Site B) ===
+New-NetIPAddress -InterfaceIndex 1 -IPAddress 172.16.2.141 -PrefixLength 28 -DefaultGateway 172.16.2.142
+New-NetIPAddress -InterfaceIndex 2 -IPAddress 172.16.1.254 -PrefixLength 24
+New-NetIPAddress -InterfaceIndex 5 -IPAddress 172.16.2.126 -PrefixLength 26
+
+# Routes vers Site A (par la carte d'interconnexion)
+New-NetRoute -DestinationPrefix "172.16.0.0/24" -NextHop "172.16.2.140" -InterfaceIndex 1
+New-NetRoute -DestinationPrefix "172.16.2.0/26" -NextHop "172.16.2.140" -InterfaceIndex 1
 
 # === DHCP RELAY ===
 netsh routing ip relay install
-# RT1 pointe vers SRV-01 (Site A)
+# Sur RT01 et RT02 : les deux serveurs du failover, SRV-01 puis SRV-03
 netsh routing ip relay add dhcpserver 172.16.2.1
-# RT2 pointe vers SRV-03 (Site B)  
 netsh routing ip relay add dhcpserver 172.16.2.65
 
 # Activation relay sur interface utilisateurs
@@ -1003,11 +1003,11 @@ New-NetFirewallRule -DisplayName "DHCP Relay Outbound Clients" `
                                 <i class="fas fa-copy"></i> Copier
                             </button>
                         </div>
-<pre><code>hostname SW-Inter-Core
+<pre><code>hostname SW-Access
 username LAB privilege 15 secret VotreMotDePasse
 ip domain-name afci.lab
-crypto key generate rsa : 2048
-service-password encryption
+crypto key generate rsa modulus 2048
+service password-encryption
 
 banner motd #Bienvenu au "Nom de l'équipement". L'accès est strictement réservé aux administrateurs uniquement.#
 
@@ -1022,7 +1022,7 @@ name MANAGEMENT
 
 int vlan 10
 description #Interface MANAGEMENT#
-ip add 172.16.4.1 255.255.255.0
+ip add 172.16.2.139 255.255.255.240
 
 int range e0/0-3
 sw trunk encapsulation dot1q
@@ -1036,10 +1036,11 @@ description #Interface de liaison avec le Routeur RT01#
 int e0/2
 description #Interface de liaison avec le Routeur RT02#
 
-ip default-gateway 172.16.4.1
-ip route 0.0.0.0 0.0.0.0 172.16.4.1
+ip default-gateway 172.16.2.142
+ip route 0.0.0.0 0.0.0.0 172.16.2.142
 do wr</code></pre>
                     </div>
+                    <p>Le VLAN 10 porte ici l'administration du commutateur d'interconnexion, dans 172.16.2.128/28. Le VLAN 99 et le réseau 172.16.4.0/24 du plan d'adressage sont réservés au management et ne sont pas configurés sur cet équipement.</p>
                     
                     <!-- CAPTURE POUR SWITCH - DÉJÀ INSÉRÉE AU-DESSUS -->
                 </div>
@@ -1861,7 +1862,7 @@ Get-DhcpServerv4Lease -ComputerName SRV-01 -ScopeId 172.16.0.0
 # Compte IT → Tous partages (plein contrôle)
 
 # === TEST INTERNET ===
-Test-NetConnection -ComputerName 8.8.8.8 -Port 80
+Test-NetConnection -ComputerName 8.8.8.8 -Port 53
 Test-NetConnection -ComputerName google.com</code></pre>
                     </div>
 					
