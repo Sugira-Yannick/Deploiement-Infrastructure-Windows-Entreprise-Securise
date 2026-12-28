@@ -1081,7 +1081,7 @@ do wr</code></pre>
                         <div class="code-header">
                             <span>Structure Active Directory</span>
                         </div>
-<pre><code>AFCI-Formation
+<pre><code>AFCI Formation
 │
 ├── Ordinateurs
 │   ├── Administration
@@ -1116,33 +1116,33 @@ do wr</code></pre>
 ├── Groupes
 │   ├── Globaux
 │   │   ├── Metiers
-│   │   │   ├── GG_Direction
-│   │   │   ├── GG_Comptabilite
-│   │   │   ├── GG_Secretariat
-│   │   │   ├── GG_AIS
-│   │   │   ├── GG_TSSR
-│   │   │   ├── GG_DevOps
-│   │   │   └── GG_Assistance_Enfance
+│   │   │   ├── GG-Direction
+│   │   │   ├── GG-Comptabilite
+│   │   │   ├── GG-Secretariat
+│   │   │   ├── GG-AIS
+│   │   │   ├── GG-TSSR
+│   │   │   ├── GG-DevOps
+│   │   │   └── GG-Assistance-Enfance
 │   │   └── Specifiques
-│   │       ├── GG_TSSR_ReadOnly
-│   │       ├── GG_DevOps_Formateurs
-│   │       └── GG_Stagiaires
+│   │       ├── GG-TSSR-ReadOnly
+│   │       ├── GG-DevOps-Formateurs
+│   │       └── GG-Stagiaires
 │   └── Locaux-Domaine
 │       ├── Fichiers
-│       │   ├── DL_FS_Commun_RW
-│       │   ├── DL_FS_Commun_R
-│       │   ├── DL_FS_Administration_RW
-│       │   ├── DL_FS_Administration_R
-│       │   ├── DL_FS_Formation_RW
-│       │   └── DL_FS_Formation_R
+│       │   ├── LD-FS-Commun-RW
+│       │   ├── LD-FS-Commun-R
+│       │   ├── LD-FS-Administration-F
+│       │   ├── LD-FS-Administration-RW
+│       │   ├── LD-FS-Formation-RW
+│       │   └── LD-FS-Formation-R
 │       └── GPO
-│           ├── DL_GPO_TSSR
-│           ├── DL_GPO_DevOps
-│           ├── DL_GPO_AIS
-│           ├── DL_GPO_Direction
-│           ├── DL_GPO_Secretariat
-│           ├── DL_GPO_Comptabilite
-│           └── DL_GPO_Assistance-Enfance
+│           ├── LD-GPO-TSSR
+│           ├── LD-GPO-DevOps
+│           ├── LD-GPO-AIS
+│           ├── LD-GPO-Direction
+│           ├── LD-GPO-Secretariat
+│           ├── LD-GPO-Comptabilite
+│           └── LD-GPO-Assistance-Enfance
 │
 └── Serveurs
     ├── SRV-01 Site A
@@ -1151,7 +1151,7 @@ do wr</code></pre>
                     </div>
                     
                     <!-- CAPTURE ADDITIONNELLE POUR GROUPES -->
-                    < <div class="capture-placeholder">
+                    <div class="capture-placeholder">
                         <img src="./Images/SRV-01-OUs.PNG" alt="Réplication AD SRV-03" class="capture-image">
                         <div class="capture-icon">
                             <i class="fas fa-sitemap"></i>
@@ -1182,9 +1182,12 @@ Install-ADDSForest `
 
 # === CRÉATION DES OU (Exemple Groupes) ===
 $DomainDN = "DC=afci,DC=lab"
-New-ADOrganizationalUnit -Name "Groupes" -Path $DomainDN -ProtectedFromAccidentalDeletion $true
+New-ADOrganizationalUnit -Name "AFCI Formation" -Path $DomainDN -ProtectedFromAccidentalDeletion $true
 
-$OUGroupes = "OU=Groupes,$DomainDN"
+$OURacine = "OU=AFCI Formation,$DomainDN"
+New-ADOrganizationalUnit -Name "Groupes" -Path $OURacine -ProtectedFromAccidentalDeletion $true
+
+$OUGroupes = "OU=Groupes,$OURacine"
 New-ADOrganizationalUnit -Name "Globaux" -Path $OUGroupes
 New-ADOrganizationalUnit -Name "Locaux-Domaine" -Path $OUGroupes
 New-ADOrganizationalUnit -Name "Administration" -Path $OUGroupes
@@ -1205,10 +1208,8 @@ New-ADOrganizationalUnit -Name "Privileges" -Path "OU=Administration,$OUGroupes"
 $DLGroups = @(
     "LD-FS-Commun-R",
     "LD-FS-Commun-RW",
-    "LD-FS-Commun-F",
     "LD-FS-Formation-R",
     "LD-FS-Formation-RW",
-    "LD-FS-Formation-F",
     "LD-FS-Administration-RW",
     "LD-FS-Administration-F"
 )
@@ -1218,7 +1219,7 @@ foreach ($group in $DLGroups) {
         -Name $group `
         -GroupScope DomainLocal `
         -GroupCategory Security `
-        -Path "OU=Groupes,DC=afci,DC=lab"
+        -Path "OU=Fichiers,OU=Locaux-Domaine,$OUGroupes"
 }</code></pre>
                     </div>
                     
@@ -1242,7 +1243,7 @@ $ServerIP = "172.16.2.65"
 $ServerGateway = "172.16.2.126"
 $ServerPrefix = "26"
 $PrimaryDNS = "172.16.2.1"
-$SecondaryDNS = "8.8.8.8"
+$SecondaryDNS = "172.16.2.65"  # SRV-03 lui-même, une fois le rôle DNS installé
 
 # ---------- ÉTAPE 1 : CONFIGURATION RÉSEAU ----------
 $Adapter = Get-NetAdapter -Physical | Where-Object {$_.Status -eq 'Up'} | Select-Object -First 1
@@ -1333,13 +1334,13 @@ Resolve-DnsName afci.lab -Server 172.16.2.65</code></pre>
 Install-WindowsFeature -Name DHCP -IncludeManagementTools
 
 # Autorisation dans AD
-Add-DhcpServerInDC -DnsName "SRV-DHCP.afci.local" -IPAddress 172.16.2.1
+Add-DhcpServerInDC -DnsName "SRV-01.afci.lab" -IPAddress 172.16.2.1
 
-# Scope Site A
+# Scope Site A (.1 réservé à PC-Admin, .201 à .253 pour les adresses statiques)
 Add-DhcpServerv4Scope `
   -Name "DHCP-Utilisateurs-SiteA" `
-  -StartRange 172.16.0.2 `  # .1 réservé pour PC-Admin
-  -EndRange 172.16.0.200 `  # Laisse .201-.253 pour adresses statiques
+  -StartRange 172.16.0.1 `
+  -EndRange 172.16.0.200 `
   -SubnetMask 255.255.255.0 `
   -State Active
 
@@ -1347,7 +1348,7 @@ Add-DhcpServerv4Scope `
 Set-DhcpServerv4OptionValue `
   -ScopeId 172.16.0.0 `
   -Router 172.16.0.254 `
-  -DnsServer 172.16.2.1 `
+  -DnsServer 172.16.2.1,172.16.2.65 `
   -DnsDomain "afci.lab"
 
 # Scope Site B  
@@ -1362,14 +1363,14 @@ Add-DhcpServerv4Scope `
 Set-DhcpServerv4OptionValue `
   -ScopeId 172.16.1.0 `
   -Router 172.16.1.254 `
-  -DnsServer 172.16.2.1 `
+  -DnsServer 172.16.2.1,172.16.2.65 `
   -DnsDomain "afci.lab"
 
 # Réservation PC-Admin
 Add-DhcpServerv4Reservation `
   -ScopeId 172.16.0.0 `
   -IPAddress 172.16.0.1 `
-  -ClientId "00-00-00-0B-00-00" `
+  -ClientId "50-00-00-0B-00-00" `
   -Name "Reservation-PC-Admin" `
   -Description "Poste-Administration-IT"
 
@@ -1378,11 +1379,12 @@ Install-WindowsFeature -Name DHCP -IncludeManagementTools
 netsh advfirewall firewall add rule name="DHCP Server" dir=in action=allow protocol=UDP localport=67,68
 Restart-Service DHCPServer -Force
 Set-Service -Name DHCPServer -StartupType Automatic
+Add-DhcpServerInDC -DnsName "SRV-03.afci.lab" -IPAddress 172.16.2.65
 
 # === DHCP FAILOVER ===
 Add-DhcpServerv4Failover `
     -Name "Failover-SiteA-Scope" `
-    -ScopeId 172.16.0.0 `           
+    -ScopeId 172.16.0.0 `
     -PartnerServer SRV-03.afci.lab `
     -ComputerName SRV-01.afci.lab `
     -LoadBalancePercent 50 `
@@ -1390,7 +1392,7 @@ Add-DhcpServerv4Failover `
 
 Add-DhcpServerv4Failover `
     -Name "Failover-SiteB-Scope" `
-    -ScopeId 172.16.1.0 `          
+    -ScopeId 172.16.1.0 `
     -PartnerServer SRV-03.afci.lab `
     -ComputerName SRV-01.afci.lab `
     -LoadBalancePercent 50 `
@@ -1443,26 +1445,27 @@ $Folders = @("C:\Shares\Commun", "C:\Shares\Formation", "C:\Shares\Administratio
 foreach ($folder in $Folders) {
     icacls $folder /inheritance:r
     icacls $folder /remove "Users"
+    icacls $folder /grant "NT AUTHORITY\SYSTEM:(OI)(CI)(F)" "BUILTIN\Administrators:(OI)(CI)(F)"
 }
 
 # === DROITS NTFS - COMMUN ===
 icacls "C:\Shares\Commun" /grant `
-  "AFCI\LD-FS-Commun-F:(OI)(CI)(F)" `
-  "AFCI\DL-FS-Commun-RW:(OI)(CI)(M)" `
-  "AFCI\DL-FS-Commun-R:(OI)(CI)(RX)"
+  "AFCI\LD-FS-Administration-F:(OI)(CI)(F)" `
+  "AFCI\LD-FS-Commun-RW:(OI)(CI)(M)" `
+  "AFCI\LD-FS-Commun-R:(OI)(CI)(RX)"
 
 # === DROITS NTFS - FORMATION ===
 icacls "C:\Shares\Formation" /grant `
-  "DL-FS-Formation-F:(OI)(CI)(F)" `
-  "DL-FS-Formation-RW:(OI)(CI)(M)" `
-  "DL-FS-Formation-R:(OI)(CI)(RX)"
+  "AFCI\LD-FS-Administration-F:(OI)(CI)(F)" `
+  "AFCI\LD-FS-Formation-RW:(OI)(CI)(M)" `
+  "AFCI\LD-FS-Formation-R:(OI)(CI)(RX)"
 
 # === DROITS NTFS - ADMINISTRATION ===
 icacls "C:\Shares\Administration" /grant `
-  "DL-FS-Administration-F:(OI)(CI)(F)" `
-  "DL-FS-Administration-RW:(OI)(CI)(M)"
+  "AFCI\LD-FS-Administration-F:(OI)(CI)(F)" `
+  "AFCI\LD-FS-Administration-RW:(OI)(CI)(M)"
 
-# === CRÉATION PARTAAGES ===
+# === CRÉATION PARTAGES ===
 New-SmbShare -Name "Commun$" `
   -Path "C:\Shares\Commun" `
   -ChangeAccess "AFCI\LD-FS-Commun-RW" `
@@ -1509,10 +1512,10 @@ Add-ADGroupMember LD-FS-Formation-RW `
   GG-TSSR,GG-DevOps,GG-AIS
 
 # === ADMINISTRATION ===
-Add-ADGroupMember DL-FS-Administration-RW `
+Add-ADGroupMember LD-FS-Administration-RW `
   GG-Direction,GG-Comptabilite,GG-Secretariat
 
-Add-ADGroupMember DL-FS-Administration-F `
+Add-ADGroupMember LD-FS-Administration-F `
   GG-IT
 
 # === VÉRIFICATIONS ===
@@ -1674,7 +1677,7 @@ Set-IpamDiscoveryDomain -Name "afci.lab" -DiscoverDc $true -DiscoverDns $true -D
 Invoke-IpamGpoProvisioning `
     -Domain "afci.lab" `
     -GpoPrefixName "IPAM_AFCI" `
-    -IpamServerFqdn "SRV-01.afci.lab"
+    -IpamServerFqdn "SRV-02.afci.lab"
 
 # === VÉRIFICATION GPO ===
 Get-GPO -All | Where-Object { $_.DisplayName -like "IPAM_AFCI*" }
@@ -1690,7 +1693,7 @@ foreach ($Server in $Servers) {
 Start-ScheduledTask -TaskPath "\Microsoft\Windows\IPAM\" -TaskName "ServerDiscovery"
 
 # === STRUCTURE RÉSEAU (après découverte) ===
-Add-IpamBlock -NetworkId "172.16.0.0/16" -Description "Infrastructure AFCI" -Owner "IT-AFCI"
+Add-IpamBlock -NetworkId "172.16.0.0/21" -Description "Infrastructure AFCI" -Owner "IT-AFCI"
 
 Add-IpamSubnet -NetworkId "172.16.0.0/24" -SubnetName "SiteA-Users" -Site "SiteA" -Description "Utilisateurs Site A"
 Add-IpamSubnet -NetworkId "172.16.1.0/24" -SubnetName "SiteB-Users" -Site "SiteB" -Description "Utilisateurs Site B"
@@ -1707,7 +1710,7 @@ Add-IpamAddress -IPAddress "172.16.0.1" -DeviceName "PC-Admin" -Description "Sta
 # === VÉRIFICATIONS ===
 Get-IpamServer
 Get-IpamDiscoveryDomain
-Get-ScheduledTask -TaskName Discover -TaskPath "\Microsoft\Windows\IPAM\"</code></pre>
+Get-ScheduledTask -TaskName "ServerDiscovery" -TaskPath "\Microsoft\Windows\IPAM\"</code></pre>
                     </div>
                 </div>
 
