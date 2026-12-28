@@ -6,6 +6,9 @@ Conception et déploiement d'un domaine Windows sur deux sites (Site A et Site B
 
 **Dossier en ligne :** https://sugira-yannick.github.io/Deploiement-Infrastructure-Windows-Entreprise-Securise/
 
+**Anatomy interactive :** https://sugira-yannick.github.io/Deploiement-Infrastructure-Windows-Entreprise-Securise/Windows_Server_Anatomy.html
+31 briques en 8 zones, 8 trajets simulés et 11 flux commentés, de la passerelle à l'audit de l'annuaire.
+
 ## Topologie
 
 ![Topologie](Images/Typologie-Globale.PNG)
@@ -57,9 +60,10 @@ Toutes les commandes sont dans la version technique du dossier, rejouables de A 
 ## Contenu du dépôt
 
 ```text
-index.html   dossier technique + rapport de validation
-Audit/       rapports PingCastle
-Images/      captures de chaque étape
+index.html                    dossier technique + rapport de validation
+Windows_Server_Anatomy.html   Anatomy interactive de l'infrastructure
+Audit/                        rapports PingCastle et Purple Knight
+Images/                       captures de chaque étape
 ```
 
 ## Licence
